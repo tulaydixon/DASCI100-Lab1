@@ -1,0 +1,32 @@
+# RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+
+.Renviron
+.env
+
+# macOS
+.DS_Store
+
+# Quarto
+/.quarto/
+# Rendered site; published to the gh-pages branch by `quarto publish gh-pages`
+/_site/
+# Leftovers from rendering single files outside the project build
+/*_files/
+/site_libs/
+
+**/*.quarto_ipynb
+
+# Answer keys (repo is public)
+_lab1-quiz-key.md
+
+# Research data not used by the site
+data/BEST.csv
+.posit/assistant
+
+# Backup of previous git history
+.git-old/

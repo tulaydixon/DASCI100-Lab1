@@ -1,0 +1,20 @@
+---
+title: "Lab 1: Introduction to R and Descriptive Statistics"
+title-block-banner: True
+format: live-html
+engine: knitr
+toc: false
+mainfont: Arial
+sectfont: Arial
+monofont: Arial
+fontsize: "13"
+linestretch: 1.5
+smooth-scroll: true
+highlight-style: a11y #github, breeze, cosmo
+webr:
+  render-df: gt-interactive
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+The navigation bar at the top will take you to the tutorial and the quiz you need to complete for this week. Please note that your answers to the quiz need to be submitted via Canvas.

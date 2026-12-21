@@ -1,0 +1,627 @@
+---
+title: "LAB 1 TUTORIAL CONTINUED: <br> DESCRIPTIVE STATISTICS"
+author: "Tülay Dixon, PhD <br> DASCI 100, Oxford College of Emory University"
+format:
+  live-html:
+    include-in-header:
+      text: |
+        <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+        <style>
+          .cm-editor, .cm-editor * {
+            font-family: var(--bs-body-font-family) !important;
+            font-size: var(--bs-body-font-size) !important;
+          }
+          .title {
+            color: #517699 !important;
+            font-size: 2rem !important;
+          }
+        </style>
+engine: knitr
+sidebar: false
+toc: true
+toc-location: left
+toc-depth: 4
+toc-expand: 4
+linestretch: 1.5
+smooth-scroll: true
+highlight-style: a11y
+webr:
+  render-df: gt-interactive
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+# 1. Overview
+
+In Part 1, you learned some of the foundational features and functions in R. In Part 2, you will put them to work on real data about penguins. You will:
+
+- identify what kinds of information R can hold about a dataset and its variables
+- calculate descriptive statistics for numerical variables (e.g., min, max, median, mean, sd) and compare these statistics across groups
+- calculate descriptive statistics for categorical variables (e.g., counts and proportions) and compare these statistics across groups
+
+# 2. Getting set up 🔧
+
+We will work with the `dplyr`, `tidyr`, and **`palmerpenguins`** packages in this tutorial. Remember that packages are similar to apps on your phone. Your phone is powerful as is, but you can make it more powerful and add new features to it by installing new apps. Similarly, R is strong as is, but we can add new functions and features to it by installing new packages.
+
+Let's call the three packages into our workspace using `library()`:
+
+```{webr}
+# Load the required packages
+library(dplyr)
+library(palmerpenguins)
+library(tidyr)
+```
+
+::: callout-important
+## Be sure to run the code above before moving forward!
+
+If you do not run the code chunk above, you will later see errors such as the following: `Error: could not find function "glimpse"`. This is because functions live inside packages, so you need to load a package with `library()` before you can use its functions, just as you need to open an app before you can use its features.
+:::
+
+# 3. Exploring the `penguins` dataset and its variables 🔎
+
+![Penguin species represented in the \`palmerpenguins\` dataset (Retrieved from https://www.gabemednick.com/post/penguin/)](images/cuties.png){fig-alt="Three penguin species pictured. From right to left: Adelie, Gentoo, Chinstrap." fig-align="left" width="693"}
+
+You can take a look at the dataset by simply typing its name and printing it as an object (similar to an Excel file):
+
+```{webr}
+penguins
+```
+
+As you can see in the output of the code chunk above, the `penguins` dataset has 344 rows (one per penguin) and 8 variables:
+
+| Variable | Description |
+|----------------------|--------------------------------------------------|
+| `species` | Penguin species: `Adelie`, `Chinstrap`, or `Gentoo` |
+| `island` | Island where the penguin was observed: `Biscoe`, `Dream`, or `Torgersen` |
+| `bill_length_mm` | Bill length in millimeters |
+| `bill_depth_mm` | Bill depth in millimeters |
+| `flipper_length_mm` | Flipper length in millimeters |
+| `body_mass_g` | Body mass in grams |
+| `sex` | Penguin sex: `female` or `male` |
+| `year` | Year the penguin was observed: `2007`, `2008`, or `2009` |
+
+<br>
+
+When you load a dataset, R automatically recognizes the variables and their types (e.g., numerical, categorical), but it may not always be accurate. Therefore, it is essential that you check how the variables are stored before doing any sort of analysis. We will use `summary()` and `glimpse()` to do these checks.
+
+**`summary()`** takes variable types into account and gives you an appropriate summary. For numerical variables, it reports the mean, minimum, maximum, and quartiles. For categorical variables, it reports how many observations fall into each category.
+
+```{webr}
+summary(penguins)
+```
+
+Given that `bill_length_mm` is a numerical variable, we received a numerical summary. `species`, however, is a categorical variable, so we got a summary of how many penguins fall into each species.
+
+**`glimpse()`** lists variable types, followed by sample entries:
+
+```{webr}
+glimpse(penguins)
+```
+
+**What are the types listed in the output above?**
+
+- `<fct>` (factor) is a **categorical** variable.
+- `<dbl>` (double) and `<int>` (integer) are **numerical** variables. Doubles can have decimals; integers are whole numbers.
+
+Here is a list of the variable types that you'll likely encounter in the labs:
+
+| Variable Type | R label | R Abbreviation | Contains | Examples |
+|---------------|---------------|---------------|---------------|---------------|
+| categorical | factor | `fct` | categories | red, yellow, green |
+| numerical | integer | `int` | whole numbers | 29, 402, -30 |
+| numerical | double | `dbl` | numbers with or without decimals\* | 0.29, 402.46, -30 |
+| text | character | `chr` | text\*\* | "hello", "merhaba", "data/penguins.csv" |
+| logical | logical | `lgl` | TRUE/FALSE values | TRUE, FALSE |
+
+*\*Note*. Don't be surprised to see whole numbers stored as `<dbl>`. R often stores numbers as doubles by default. For our purposes, `<int>` and `<dbl>` are both numerical and are treated the same way.
+
+*\*\*Note*. When a character variable holds a small set of repeated labels, it is usually treated as a categorical variable in analyses.
+
+**Always check your variable types!**
+
+R decides each variable's type based on what the values look like, not what they mean. This means R can sometimes get it wrong, especially when numbers are used to indicate categories.
+
+For example, imagine a survey where school year is recorded as `1` = first-year, `2` = sophomore, `3` = junior, and `4` = senior. R would see these numbers and treat school year as a numerical variable. It would then report that the "mean school year" is, for example, 2.4, a number that doesn't mean anything because school year is actually a categorical variable.
+
+You can see a version of this in the `penguins` dataset. R stored `year` as a number (`<int>`), so the output of the `summary()` function above reports a mean year of 2008. Since there are only three years (2007, 2008, and 2009), we may want to think of `year` as three categories instead of as a numerical quantity, so an "average year" summary is not very useful.
+
+It is a good habit to check variable types with `glimpse()` or `summary()` before you analyze a dataset. Sometimes we will need to fix a variable's type ourselves. We will learn how to do that in future labs.
+
+<br>
+
+# 4. Summarizing Numerical Variables
+
+Although `summary()` gives us descriptive statistics for every numerical variable at once, it has two limitations: (1) it does not report every statistic we may need, such as the standard deviation, and (2) it cannot break the statistics down by groups (i.e., by the levels of a categorical variable). So, we will learn to calculate descriptive statistics one by one so that we can also break them down by groups and answer questions such as "What is the mean body mass of each penguin species?" or "Does flipper length differ across islands and species?"
+
+We can calculate descriptive statistics using the `summarize()` function. This function takes the name of the dataset as its first argument, followed by the statistic we want to calculate and the variable we want to apply it to.
+
+Let's see what happens when we try to calculate the mean body mass of our penguins:
+
+```{webr}
+# from the `penguins` dataset, calculate the mean of `body_mass_g`
+summarize(penguins, mean(body_mass_g))
+```
+
+The result is `NA` because some penguins have missing values (i.e., NAs) for `body_mass_g`, and, in most cases, a calculation that includes a missing value is also missing. To fix this, we need to tell `mean()` to ignore the missing values using the `na.rm = TRUE` argument. In `na.rm`, `rm` means "remove".
+
+Now, replace the blank with `na.rm = TRUE` and then run the code:
+
+```{webr}
+# In 'na.rm', 'rm' means remove
+summarize(penguins, mean(body_mass_g, _____________))
+```
+
+We now see that the mean body mass of all the penguins in the dataset is 4201.75 grams.
+
+::::: {.callout-warning appearance="simple"}
+**YOUR TURN!**
+
+**Now try summarizing the mean for the `flipper_length_mm` variable without copying and pasting from the code chunk above. 🙂**
+
+```{webr}
+#| exercise: flipper_mean_ex
+
+```
+
+:::: {.solution exercise="flipper_mean_ex"}
+::: callout-tip
+## Solution
+
+``` r
+summarize(penguins, mean(flipper_length_mm, na.rm = TRUE))
+```
+:::
+::::
+:::::
+
+### Workflow with the pipe `|>`
+
+We can calculate the mean using the pipe workflow introduced in Part 1 of the tutorial. The pipe would pass the `penguins` dataset as the first argument for `summarize()` so we do not need to repeat the name of the dataset again.
+
+```{webr}
+penguins |> 
+  summarize(mean(body_mass_g, na.rm = TRUE))
+```
+
+We can also give our output a descriptive heading. Type "mean_body_mass" in the blank and then run the code to see how it gets reflected in the output:
+
+```{webr}
+penguins |> 
+  summarize(
+   ____________ = mean(body_mass_g, na.rm = TRUE))
+```
+
+You can replace `mean_body_mass` with anything. Give it your name if you want! Just make sure the name uses only letters, numbers, and underscores (`_`), with no spaces or hyphens, and does not start with a number.
+
+Now, we are ready to calculate all the other descriptive statistics, each connected with a comma:
+
+```{webr}
+penguins |> 
+  summarize(
+    mean = mean(body_mass_g, na.rm = TRUE),
+    sd = sd(body_mass_g, na.rm = TRUE),
+    median = median(body_mass_g, na.rm = TRUE),
+    min = min(body_mass_g, na.rm = TRUE),
+    max = max(body_mass_g, na.rm = TRUE)
+    )
+```
+
+### Dropping NA values
+
+Instead of repeating the `na.rm = TRUE` argument over and over, we can drop all NAs before calculating descriptive statistics. To do this, we will use the `drop_na()` function.
+
+Replace the blank with `drop_na` and then run code:
+
+```{webr}
+penguins |> 
+  _________(body_mass_g) |> 
+  summarize(
+    mean = mean(body_mass_g),
+    sd = sd(body_mass_g),
+    median = median(body_mass_g),
+    min = min(body_mass_g),
+    max = max(body_mass_g)
+    )
+```
+
+Let's break this code down step by step. You can read the pipe `|>` as "and then":
+
+1.  Start with the `penguins` dataset (344 penguins), **and then**
+2.  pass it to `drop_na(body_mass_g)`, which removes the 2 penguins with a missing `body_mass_g` value (leaving 342), **and then**
+3.  pass that smaller dataset to `summarize()`, which calculates the mean, SD, median, minimum, and maximum of `body_mass_g` variable.
+
+The pipe takes the result of the code on its left and passes it as the first argument to the function on its right. This is why we don't need to write `penguins` inside `drop_na()` or `summarize()`: the pipe hands each function the data it needs.
+
+One final statistic: sample size! The `n()` function calculates the *n* size. Unlike other functions, it doesn't take any arguments. It simply counts how many rows there are in your dataset.
+
+```{webr}
+penguins |> 
+  drop_na(body_mass_g) |> 
+  summarize(
+    n = n(),
+    mean = mean(body_mass_g),
+    sd = sd(body_mass_g)
+    )
+```
+
+Although the penguins dataset has 344 penguins, the output shows *n* = 342 because the `drop_na()` function dropped two penguins that did not have body mass measurement.
+
+### Grouping by a categorical variable
+
+We often want descriptive statistics to be broken down by levels of a categorical variable, such as the mean body mass broken down by species. The `group_by()` function will help us with this.
+
+In the code chunk below, add `group_by` before `species` so that we can see how body mass changes across penguin species.
+
+```{webr}
+penguins |> 
+drop_na(body_mass_g) |>
+________(species) |> 
+summarize (mean = mean(body_mass_g))
+```
+
+The output indicates that Gentoos are heavier than Chinstraps and Adelies.
+
+::::::: {.callout-warning appearance="simple"}
+**YOUR TURN!**
+
+**Calculate mean `flipper_length_mm` across `island`s.**
+
+```{webr}
+#| exercise: flipper_island_ex
+
+```
+
+:::: {.hint exercise="flipper_island_ex"}
+::: callout-tip
+## Hint
+
+Start with the code chunk above that calculated mean body mass by species. Which variable do you need to change inside `drop_na()` and `mean()`, and which one inside `group_by()`?
+:::
+::::
+
+:::: {.solution exercise="flipper_island_ex"}
+::: callout-tip
+## Solution
+
+``` r
+penguins |> 
+  drop_na(flipper_length_mm) |>  
+  group_by(island) |> 
+  summarize(mean = mean(flipper_length_mm))
+
+# OR the following, which does not label the output column as "mean"
+
+penguins |> 
+  drop_na(flipper_length_mm) |>  #there are penguins with NA values
+  group_by(island) |> 
+  summarize(mean(flipper_length_mm))
+```
+:::
+::::
+:::::::
+
+
+### Grouping by multiple categorical variables
+
+We can break down descriptive statistics further by adding another categorical variable to `group_by()`. Simply list the variables you want to group by, separated by a comma.
+
+Replace the blank with the `sex` variable so that we can calculate the mean body mass for each combination of species and sex:
+
+```{webr}
+penguins |> 
+  drop_na(body_mass_g) |>
+  group_by(species, ________) |> 
+  summarize(mean = mean(body_mass_g))
+```
+
+Notice that the output includes an `NA` level for `sex`. These are penguins whose sex was not recorded. We can remove them by adding `sex` to `drop_na()`, which then drops any row that is missing *either* `body_mass_g` or `sex`. Replace the blank with `sex` and then run the code:
+
+```{webr}
+penguins |> 
+  drop_na(body_mass_g, ________) |>
+  group_by(species, sex) |> 
+  summarize(mean = mean(body_mass_g))
+```
+
+Within each species, male penguins are heavier than female penguins on average.
+
+You may also see a message from `summarize()` about the output being "grouped" or "regrouped". This is not an error. You can ignore it for now.
+
+The output is sorted first by the levels of `species` and then by the levels of `sex`, because that is the order in which we listed them in `group_by()`. To sort by `sex` first, switch the order:
+
+```{webr}
+penguins |> 
+  drop_na(body_mass_g, sex) |>
+  group_by(sex, species) |> 
+  summarize(mean = mean(body_mass_g))
+```
+
+The means are the same as before; only the order of the rows (and columns) has changed.
+
+::::::::: {.callout-warning appearance="simple"}
+**YOUR TURN!**
+
+**Now, calculate the mean and SD for both `bill_length_mm` and `bill_depth_mm` broken down by `island` and `species`:**
+
+```{webr}
+#| exercise: bill_island_species_ex
+
+```
+
+:::: {.hint exercise="bill_island_species_ex"}
+::: callout-tip
+## Hint 1
+
+You will need three functions connected with the pipe `|>`: `drop_na()` to remove missing values from both bill variables, `group_by()` with both grouping variables separated by a comma, and `summarize()` with four summary statistics separated by commas.
+:::
+::::
+
+:::: {.hint exercise="bill_island_species_ex"}
+::: callout-tip
+## Hint 2
+
+Fill in the blanks:
+
+``` r
+penguins |> 
+  drop_na(bill_length_mm, ________) |> 
+  group_by(________, species) |> 
+  summarize(
+    mean_length = mean(bill_length_mm),
+    sd_length = ____(bill_length_mm),
+    mean_depth = mean(________),
+    sd_depth = sd(bill_depth_mm)
+    )
+```
+:::
+::::
+
+:::: {.solution exercise="bill_island_species_ex"}
+::: callout-tip
+## Solution
+
+``` r
+penguins |> 
+  drop_na(bill_length_mm, bill_depth_mm) |> 
+  group_by(island, species) |> 
+  summarize(
+    mean_length = mean(bill_length_mm),
+    sd_length = sd(bill_length_mm),
+    mean_depth = mean(bill_depth_mm),
+    sd_depth = sd(bill_depth_mm)
+    )
+```
+:::
+::::
+:::::::::
+
+Looking at the output, we can also see that Adelies live on all three islands while Gentoos live only on the Biscoe island and Chinstraps are only on the Dream island.
+
+### Rounding values with `round()`
+
+Descriptive statistics often come with many decimal places, which makes a table hard to read. You used `round()` in Part 1 to round a single number. Here, we will put it to work inside `summarize()` to round the values in our table.
+
+Replace the following blanks with `round` so that `round()` is wrapped around `mean()` and `sd()`:
+
+```{webr}
+penguins |> 
+  drop_na(body_mass_g, sex) |>
+  group_by(sex, species) |> 
+  summarize(
+    mean_body_mass = ______(mean(body_mass_g)),
+    sd_body_mass = ______(sd(body_mass_g))
+  )
+```
+
+R works from the inside out: it first calculates the mean (or SD) and then rounds the result. By default, `round()` rounds to the nearest whole number, so the output has no decimal places.
+
+To keep some decimal places, give `round()` a second argument to tell it how many decimal places to keep. Quiz questions will often ask you to round to two decimal places.
+
+Replace the blanks with `2` for two decimal places (note that it is set off by a comma):
+
+```{webr}
+penguins |> 
+  drop_na(body_mass_g, sex) |>
+  group_by(sex, species) |> 
+  summarize(
+    mean_body_mass = round(mean(body_mass_g), _______),
+    sd_body_mass = round(sd(body_mass_g), _______)
+  )
+```
+
+<br>
+
+# 5. Summarizing Categorical Variables
+
+### Counts
+
+With a categorical variable, we often would like to count how many observations fall into each level of this categorical variable. The easiest way to count observations is to first `select()` the variable of interest and then feed that variable into `table()`.
+
+```{webr}
+penguins |> 
+select(species) |>
+table()
+```
+
+The output shows us that the n size is the largest for Adelie species, with 152 penguins.
+
+We can `select` more than one categorical variable so that the output shows how the levels of one variable are broken down within the levels of another. For example, let's take a look at how many male and female penguins there are in each species:
+
+```{webr}
+penguins |> 
+select(species, sex) |>
+table()
+```
+
+We can also pipe the table into the `addmargins()` function to add row and column totals (called *margins*). The bottom-right cell is the table total.
+
+```{webr}
+penguins |> 
+  select(species, sex) |>
+  table() |> 
+  addmargins()
+```
+
+The table total is 333 rather than 344 because `table()` silently leaves out the 11 penguins whose `sex` is missing.
+
+### Proportions
+
+The easiest way to turn counts into proportions is to use the `prop.table()` function:
+
+```{webr}
+penguins |> 
+  select(species, sex) |>        
+  table() |>                     
+  prop.table()                   
+```
+
+:::: callout-important
+::: {}
+**What do you notice about how the proportions are calculated?**
+:::
+
+By default, `prop.table()` divides each cell count by the **table total**, that is, the total number of penguins in the table. Here, that total is 333. For example, 73 of the 333 penguins are female Adelies, so that cell's proportion is 73/333 ≈ 0.219. Because every cell is divided by the same total, all the proportions in the table add up to 1.
+::::
+
+#### Row proportions (n/row total)
+
+If you want the denominator to be the row total (as opposed to table total), you can use the `margin` argument of `prop.table()`.
+
+Replace the blank with `1` so that denominator is the row total:
+
+```{webr}
+penguins |> 
+  select(species, sex) |>        
+  table() |>                     
+  prop.table(margin = _____)         
+```
+
+Now each count in the table is divided by its **row total**, that is, the total number of Adelie, Chinstrap, or Gentoo penguins. That is why each row adds up to 1. For example, of the 119 Gentoo penguins, 58 are female (58/119 ≈ 0.487, or 48.7%) and 61 are male (61/119 ≈ 0.513, or 51.3%). Adelie and Chinstrap penguins are split exactly 50/50 between females and males.
+
+#### Column proportions (n/column total)
+
+If you want the denominator to be the column total, set the `margin` argument to `2`:
+
+```{webr}
+penguins |> 
+  select(species, sex) |>        
+  table() |>                     
+  prop.table(margin = _____)    
+```
+
+Now each count in the table is divided by its **column total**, that is, the total number of female penguins or the total number of male penguins. That is why each column adds up to 1. For example, of the 165 female penguins, 73 are Adelie (73/165 ≈ 0.442, or 44.2%), 34 are Chinstrap (34/165 ≈ 0.206, or 20.6%), and 58 are Gentoo (58/165 ≈ 0.352, or 35.2%).
+
+#### Overall proportions (n/table total)
+
+As previously mentioned, when you do not provide the `margin` argument, the default behavior is to use the table total as the denominator.
+
+```{webr}
+penguins |> 
+  select(species, sex) |>        
+  table() |>                     
+  prop.table()                   
+```
+
+::::::::: {.callout-warning appearance="simple"}
+**Your turn!**
+
+**Of all penguins that live on Biscoe island, what proportion of them are female?**
+
+```{webr}
+#| exercise: biscoe_female_ex
+
+```
+
+:::: {.hint exercise="biscoe_female_ex"}
+::: callout-tip
+## Hint 1
+
+First, create a contingency table of `island` and `sex` and then turn the counts into proportions with `prop.table()`.
+
+The question asks about *all penguins on Biscoe*, so the denominator should be the total for each island. Is `island` in the rows or the columns of your table? That will help you decide whether you need `margin = 1` or `margin = 2` in `prop.table().`
+:::
+::::
+
+:::: {.hint exercise="biscoe_female_ex"}
+::: callout-tip
+## Hint 2
+
+Fill in the blanks:
+
+``` r
+penguins |> 
+  select(________, sex) |> 
+  table() |> 
+  prop.table(margin = ___)
+```
+:::
+::::
+
+:::: {.solution exercise="biscoe_female_ex"}
+::: callout-tip
+## Solution
+
+``` r
+# if island is in the rows
+penguins |> 
+  select(island, sex) |> 
+  table() |> 
+  prop.table(margin = 1)
+
+# if island is in the columns
+
+penguins |> 
+  select(sex, island) |> 
+  table() |> 
+  prop.table(margin = 2)
+```
+
+About 0.49 (49%) of the penguins on Biscoe island are female.
+:::
+::::
+:::::::::
+
+<br>
+
+# 6. Check Your Progress
+
+Before you move on to the quiz, look over the list below. Can you do each of these things? If you're unsure about one, go back to the section listed and try it again.
+
+**Exploring a dataset** (Section 3)
+
+- [ ] Use `summary()` and `glimpse()` to get an overview of a dataset
+- [ ] Tell whether a variable is numerical (`<dbl>`, `<int>`) or categorical (`<fct>`)
+
+**Summarizing numerical variables** (Section 4)
+
+- [ ] Calculate the n, mean, SD, median, minimum, and maximum with the functions `summarize()`, `n()`, `mean()`, `sd()`, `median()`, `min()`, and `max()`
+- [ ] Handle `NA`s with `na.rm = TRUE` or `drop_na()`
+- [ ] Give the columns of your output descriptive names, such as `mean_body_mass = mean(body_mass_g)`
+- [ ] Use the pipe `|>` to pass a dataset through several steps, reading it as "and then"
+- [ ] Break down descriptive statistics by one or more categorical variables with `group_by()`
+- [ ] Round your results to a chosen number of decimal places with `round()`
+
+**Summarizing categorical variables** (Section 5)
+
+- [ ] Count observations in each level of one variable, or in each combination of two variables, with `select()` and `table()`
+- [ ] Add row and column totals to a table with `addmargins()`
+- [ ] Calculate overall, row, and column proportions with `prop.table()` and its `margin` argument (`margin = 1` for rows, `margin = 2` for columns)
+
+<br>
+
+**You made it! 🎊 You are now ready to take the quiz and apply what you learned.**
+
+![](images/welcome.png){width="575"}
+
+::: callout-important
+**BEFORE YOU CLOSE THIS PAGE AND MOVE TO THE QUIZ, SAVE YOUR PROGRESS:**
+
+1.  Right-click anywhere on the page
+
+2.  Select *Print*
+
+3.  Choose *Save as PDF*
+
+Be sure to organize your PDFs in logical folder structures so you can easily reference them when you need to.
+:::

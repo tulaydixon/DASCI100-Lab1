@@ -1,0 +1,290 @@
+---
+title: "LAB 1 QUIZ (TO BE SUBMITTED ON CANVAS)"
+author: "Tülay Dixon, PhD <br> DASCI 100, Oxford College of Emory University"
+format:
+  live-html:
+    include-in-header:
+      text: |
+        <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+        <style>
+          .cm-editor, .cm-editor * {
+            font-family: var(--bs-body-font-family) !important;
+            font-size: var(--bs-body-font-size) !important;
+          }
+          .title {
+            color: #517699 !important;
+            font-size: 2rem !important;
+          }
+        </style>
+engine: knitr
+sidebar: false
+toc: true
+toc-location: left
+toc-depth: 3
+toc-expand: 3
+linestretch: 1.5
+smooth-scroll: true
+highlight-style: github
+webr:
+  render-df: gt-interactive
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{webr}
+#| include: false
+# Install (but don't load) packages so students can be asked to load them with library()
+webr::install(c("dplyr", "tidyr"))
+
+# Prepare a simplified version of dplyr's starwars dataset for the quiz
+starwars <- dplyr::starwars[, c("name", "height", "mass", "birth_year",
+                                "gender", "homeworld", "species")]
+
+starwars$species_group <- ifelse(starwars$species %in% c("Human", "Droid"),
+                                 starwars$species, "Other")
+starwars$species_group[is.na(starwars$species)] <- NA
+starwars$species_group <- factor(starwars$species_group,
+                                 levels = c("Human", "Droid", "Other"))
+# Drop the original species so students only see species_group
+starwars$species <- NULL
+
+for (v in c("gender", "homeworld")) {
+  starwars[[v]] <- factor(starwars[[v]])
+}
+rm(v)
+```
+
+## 1. Background
+
+![](images/starwars.jpeg){fig-alt="Against the background of a starry galaxy, it reads, \"A long time ago in a galaxy far, far away ...\"" fig-align="left" width="351"}
+
+... someone recorded the height, mass, and birth year of the characters in the *Star Wars* films.
+
+In this quiz, you will use a simplified version of the `starwars` dataset to practice everything you learned in the tutorials. Here is the dataset:
+
+```{webr}
+#| autorun: true
+starwars
+```
+
+The variables in the `starwars` dataset are as follows:
+
+| Variable | Description |
+|------------------------------------|------------------------------------|
+| `name` | Name of the character |
+| `height` | Height in centimeters |
+| `mass` | Mass in kilograms |
+| `birth_year` | Birth year, in years before the Battle of Yavin (BBY). A larger number means an older character. |
+| `gender` | Gender role or identity as determined by their personality or the way they were programmed (as in the case of droids): `feminine` or `masculine` |
+| `homeworld` | Name of the character's home planet |
+| `species_group` | Character's species, grouped into three categories: `Human`, `Droid`, or `Other` |
+
+![](images/characters.jpg){fig-alt="A collage of Star Wars movie posters featuring characters such as Darth Vader, Luke Skywalker, Princess Leia, Han Solo, Rey, Yoda, Chewbacca, C-3PO, and R2-D2." fig-align="left"}
+
+## 2. Setup
+
+::: callout-important
+## Do this task before proceeding.
+
+Run the code chunk below to load the packages you will need.
+:::
+
+```{webr}
+library(dplyr)
+library(tidyr)
+```
+
+## 3. Questions
+
+::: callout-important
+Questions that need R come with their own code chunk.
+Run the chunks in order because some questions use objects you created in earlier questions.
+:::
+
+### R Basics
+
+1.  Which of the following lines will R **ignore** when it runs the code?
+
+    a.  `yoda <- 66`
+    b.  `# Yoda is 66 cm tall`
+    c.  `yoda * 2`
+    d.  `print(yoda)`
+
+2.  Use `c()` and the assignment operator `<-` to create an object named `heights` that contains the heights of six characters: Luke Skywalker (172), C-3PO (167), R2-D2 (96), Darth Vader (202), Yoda (66), and Jabba the Hutt (175). Then use `mean()` to calculate the mean of `heights`.
+
+    The mean height is \_\_\_\_\_\_\_\_\_\_\_\_\_\_ cm. (Round to two decimal places)
+
+    ```{webr}
+
+    ```
+
+3.  Consider the following line of code: `plot(x = heights, y = masses, col = "purple")`. Which of the following are **arguments**? Select all that apply.
+
+    - `plot()`
+    - `x = heights`
+    - `y = masses`
+    - `col = "purple"`
+
+4.  True or False? `heights |> mean() |> round()` should give the same result as `round(mean(heights))`.
+
+    ```{webr}
+
+    ```
+
+5.  A classmate runs `glimpse(starwars)` and gets the following error: `Error: could not find function "glimpse"`. What is the most likely fix?
+
+    a.  Run `library(dplyr)` first because the `glimpse()` function lives in the `dplyr` package
+    b.  Rename the dataset because `starwars` is not a valid name
+    c.  Add `na.rm = TRUE` inside `glimpse()`
+    d.  Restart the computer
+
+### Exploring the `starwars` dataset
+
+6.  In the `starwars` dataset, there are \_\_\_\_\_\_\_\_\_\_\_\_\_\_ observations (i.e., Star Wars characters) and \_\_\_\_\_\_\_\_\_\_\_\_\_\_ variables.
+
+    ```{webr}
+
+    ```
+
+7.  Match variable types with their examples.
+
+    | Possible Variable Types | Description and Example |
+    |------------------------------------|------------------------------------|
+    | Factor `<fct>` | TRUE, FALSE values |
+    | Integer `<int>` | Categories, e.g., "small", "medium", "large" |
+    | Double `<dbl>` | Text, e.g., "apple", "banana", "cherry" |
+    | Character `<chr>` | Whole numbers, e.g., 10, -5, 0 |
+    | Logical `<lgl>` | Numbers with or without decimals, e.g., 3.14, -27.8, 6 |
+
+8.  True or False? When a dataset is loaded into R, R always identifies the variable types (numerical or categorical) correctly.
+
+9.  Use `glimpse()` or `summary()` to check the variable types in `starwars`. Which of the following variables are **categorical/factors**? Select all that apply.
+
+    - `height`
+    - `mass`
+    - `birth_year`
+    - `gender`
+    - `homeworld`
+    - `species_group`
+
+    ```{webr}
+
+    ```
+
+10. For how many Star Wars characters is `mass` missing (i.e., `NA`)? \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+    ```{webr}
+
+    ```
+
+### Summarizing numerical variables
+
+11. Run `summarize(starwars, mean(height))`. Why does R return `NA`?
+
+    a.  `height` is a categorical variable, so it does not have a mean.
+    b.  Some characters have a missing `height`, and most calculations that include a missing value are also missing.
+    c.  The `summarize()` function only works with the pipe `|>`.
+    d.  The heights are too large for R to calculate a mean.
+
+    ```{webr}
+
+    ```
+
+12. Remove the characters with a missing `mass` and then calculate the following descriptive statistics for `mass`. Round to two decimal places.
+
+    - n: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+    - Mean: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+    - Standard deviation: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+    - Median: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+    ```{webr}
+
+    ```
+
+13. The mean `mass` is noticeably larger than the median `mass`. What is the most likely reason?
+
+    a.  Most characters are very heavy.
+    b.  An extremely heavy character pulls the mean up, but the median is not affected by this particular character.
+    c.  The mean and the median should always be equal, so there must be a mistake in the data.
+    d.  The median does not include missing values, but the mean does.
+
+14. Which of the following lines of code produces an **output** **column** named `avg_height`?
+
+    a.  `starwars |> summarize(avg_height = mean(height, na.rm = TRUE))`
+    b.  `starwars |> summarize(mean(height, na.rm = TRUE) = avg_height)`
+    c.  `avg_height <- starwars |> summarize(mean(height, na.rm = TRUE))`
+    d.  `starwars |> summarize(mean(avg_height, na.rm = TRUE))`
+
+    ```{webr}
+
+    ```
+
+15. Remove the characters with a missing `height` or `species_group`, and then calculate the mean `height` for each level of `species_group`.
+
+    Based on the output, the shortest group is (*choose from*: Human/Droid/Other) and the mean height of the shortest group is \_\_\_\_\_\_\_\_\_\_\_\_\_\_ cm. (Round to two decimal places)
+
+    ```{webr}
+
+    ```
+
+16. Remove the characters with a missing `height`, `species_group`, or `gender`, and then calculate the mean `height` broken down by **both** `species_group` and `gender`. Round to two decimal places.
+
+    - Mean height of feminine humans: \_\_\_\_\_\_\_\_\_\_\_\_\_\_ cm
+    - Mean height of masculine humans: \_\_\_\_\_\_\_\_\_\_\_\_\_\_ cm
+
+    ```{webr}
+
+    ```
+
+### Summarizing categorical variables
+
+17. How many characters are there in each level of `species_group`? (Ignore missing values.)
+
+    - Human: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+    - Droid: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+    - Other: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+    ```{webr}
+
+    ```
+
+18. Create a contingency table of `species_group` and `gender` (with `species_group` in the rows) and then add row and column totals with `addmargins()`. What is the table total (the very bottom-right cell)? \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+    ```{webr}
+
+    ```
+
+19. The table total in Question 18 is smaller than 87, which is the number of rows in the dataset. Why?
+
+    a.  `addmargins()` removes the largest group from the table.
+    b.  `table()` leaves out characters who are missing `species_group` or `gender`.
+    c.  Droids are not counted by `table()`.
+    d.  The table only counts characters with a known `height`.
+
+20. Of **all characters** in the table from Question 18, what proportion are feminine humans? (Enter as a decimal rounded to two decimal places, e.g., 0.75) \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+    ```{webr}
+
+    ```
+
+21. Of **all** **humans**, what proportion are feminine? (Enter as a decimal rounded to two decimal places) \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+    ```{webr}
+
+    ```
+
+22. Of **all** **feminine** **characters**, what proportion are human? (Enter as a decimal rounded to two decimal places) \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+    ```{webr}
+
+    ```
+
+::: callout-important
+## Submit your answers on Canvas
+
+Your answers are not saved or submitted from this page. Enter all of your answers on Canvas.
+:::
+
+::: callout-tip
+Before you exit, be kind to your future self: add comments to your code using the `#` symbol and save this page as a PDF (right-click anywhere on the page, select *Print*, and choose *Save as PDF*). Be sure to organize all PDFs in logical folder structures on your computer.
+:::
