@@ -33,10 +33,10 @@ webr:
 
 ```{webr}
 #| include: false
-# Install (but don't load) packages so students can be asked to load them with library()
+# Installing (but not loading) packages so students can be asked to load them with library()
 webr::install(c("dplyr", "tidyr"))
 
-# Prepare a simplified version of dplyr's starwars dataset for the quiz
+# Preparing a simplified version of dplyr's starwars dataset for the quiz
 starwars <- dplyr::starwars[, c("name", "height", "mass", "birth_year",
                                 "gender", "homeworld", "species")]
 
@@ -97,8 +97,7 @@ library(tidyr)
 ## 3. Questions
 
 ::: callout-important
-Questions that need R come with their own code chunk.
-Run the chunks in order because some questions use objects you created in earlier questions.
+Questions that need R come with their own code chunk. Run the chunks in order because some questions use objects you created in earlier questions.
 :::
 
 ### R Basics
@@ -112,7 +111,7 @@ Run the chunks in order because some questions use objects you created in earlie
 
 2.  Use `c()` and the assignment operator `<-` to create an object named `heights` that contains the heights of six characters: Luke Skywalker (172), C-3PO (167), R2-D2 (96), Darth Vader (202), Yoda (66), and Jabba the Hutt (175). Then use `mean()` to calculate the mean of `heights`.
 
-    The mean height is \_\_\_\_\_\_\_\_\_\_\_\_\_\_ cm. (Round to two decimal places)
+    The mean height is \_\_\_\_\_\_\_\_\_\_\_\_\_\_ cm.
 
     ```{webr}
 
@@ -190,7 +189,7 @@ Run the chunks in order because some questions use objects you created in earlie
 
     ```
 
-12. Remove the characters with a missing `mass` and then calculate the following descriptive statistics for `mass`. Round to two decimal places.
+12. Remove the characters with a missing `mass` and then calculate the following descriptive statistics for `mass`.
 
     - n: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
     - Mean: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
@@ -221,13 +220,13 @@ Run the chunks in order because some questions use objects you created in earlie
 
 15. Remove the characters with a missing `height` or `species_group`, and then calculate the mean `height` for each level of `species_group`.
 
-    Based on the output, the shortest group is (*choose from*: Human/Droid/Other) and the mean height of the shortest group is \_\_\_\_\_\_\_\_\_\_\_\_\_\_ cm. (Round to two decimal places)
+    Based on the output, the shortest group is (*choose from*: Human/Droid/Other) and the mean height of the shortest group is \_\_\_\_\_\_\_\_\_\_\_\_\_\_ cm.
 
     ```{webr}
 
     ```
 
-16. Remove the characters with a missing `height`, `species_group`, or `gender`, and then calculate the mean `height` broken down by **both** `species_group` and `gender`. Round to two decimal places.
+16. Remove the characters with a missing `height`, `species_group`, or `gender`, and then calculate the mean `height` broken down by the levels of **both** `species_group` and `gender`.
 
     - Mean height of feminine humans: \_\_\_\_\_\_\_\_\_\_\_\_\_\_ cm
     - Mean height of masculine humans: \_\_\_\_\_\_\_\_\_\_\_\_\_\_ cm
@@ -238,7 +237,7 @@ Run the chunks in order because some questions use objects you created in earlie
 
 ### Summarizing categorical variables
 
-17. How many characters are there in each level of `species_group`? (Ignore missing values.)
+17. How many characters are there in each level of `species_group`?
 
     - Human: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
     - Droid: \_\_\_\_\_\_\_\_\_\_\_\_\_\_
@@ -261,19 +260,19 @@ Run the chunks in order because some questions use objects you created in earlie
     c.  Droids are not counted by `table()`.
     d.  The table only counts characters with a known `height`.
 
-20. Of **all characters** in the table from Question 18, what proportion are feminine humans? (Enter as a decimal rounded to two decimal places, e.g., 0.75) \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+20. Of **all characters** in the table from Question 18, what proportion are feminine humans? \_\_\_\_\_\_\_\_\_\_\_\_\_\_
 
     ```{webr}
 
     ```
 
-21. Of **all** **humans**, what proportion are feminine? (Enter as a decimal rounded to two decimal places) \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+21. Of **all** **humans**, what proportion are feminine? \_\_\_\_\_\_\_\_\_\_\_\_\_\_
 
     ```{webr}
 
     ```
 
-22. Of **all** **feminine** **characters**, what proportion are human? (Enter as a decimal rounded to two decimal places) \_\_\_\_\_\_\_\_\_\_\_\_\_\_
+22. Of **all** **feminine** **characters**, what proportion are human? \_\_\_\_\_\_\_\_\_\_\_\_\_\_
 
     ```{webr}
 
