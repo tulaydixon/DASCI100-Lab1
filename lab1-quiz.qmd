@@ -151,7 +151,7 @@ Questions that need R come with their own code chunk. Run the chunks in order be
     |------------------------------------|------------------------------------|
     | Factor `<fct>` | TRUE, FALSE values |
     | Integer `<int>` | Categories, e.g., "small", "medium", "large" |
-    | Double `<dbl>` | Text, e.g., "apple", "banana", "cherry" |
+    | Double `<dbl>` | Text, e.g., "apple", "data/penguins.csv", "hello" |
     | Character `<chr>` | Whole numbers, e.g., 10, -5, 0 |
     | Logical `<lgl>` | Numbers with or without decimals, e.g., 3.14, -27.8, 6 |
 

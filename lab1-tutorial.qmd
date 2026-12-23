@@ -84,8 +84,6 @@ mcq <- function(id, question, options, correct_index) {
 }
 ```
 
-
-
 **Welcome to your first R tutorial!**
 
 ![Artwork by Allison Horst](images/Rlogo.png){fig-align="left" width="395"}
@@ -352,8 +350,6 @@ When calculating descriptive statistics, we will use a dataset that contains inf
 ```{webr}
 library(palmerpenguins)
 ```
-
-Don't worry that the message is red!
 
 Now that we have called `palmerpenguins` package using `library()`, let's take a look at the dataset that comes with this package:
 
